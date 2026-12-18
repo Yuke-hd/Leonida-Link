@@ -78,6 +78,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     sendTelevisionTarget(sender.tab.id, message.target).then(reply, () => reply({ status: "offline" }));
     return true;
   }
+  if (message?.type === "televisionClear") {
+    clearTelevisionTarget(sender.tab.id).then(reply, () => reply({ status: "offline" }));
+    return true;
+  }
   if (message?.type !== "nextLocation") return false;
   nextLocation(sender.tab.id, message.after).then(reply, () => reply({ status: "offline" }));
   return true;
@@ -97,13 +101,25 @@ function installTelevisionTargetPicker() {
   const bindPins = () => {
     const gtab = window.GTAB;
     if (!gtab?.map?.on) return false;
+    let openPopup = null;
     gtab.map.on("popupopen", (event) => {
+      openPopup = event.popup;
       const card = event.popup.getElement?.()?.querySelector(".gtab-popup");
       if (!card) return;
       sendTarget(gtab.latLngToWorld(event.popup.getLatLng()), {
         name: card.querySelector(".gtab-popup-title")?.textContent.trim().slice(0, 80),
         icon: card.querySelector("img.gtab-icon-img")?.src,
       });
+    });
+    // 关掉标记弹窗就停止电视引导。Leaflet 切换弹窗时会先关旧的再开新的，所以等一拍再看有没有新弹窗。
+    // 不用看 DOM：弹窗的元素要淡出后才移除，关掉后很长一段时间里还在页面上。
+    gtab.map.on("popupclose", (event) => {
+      if (openPopup === event.popup) openPopup = null;
+      setTimeout(() => {
+        if (!openPopup) {
+          document.dispatchEvent(new CustomEvent("gta-tv-clear"));
+        }
+      }, 0);
     });
     return true;
   };
@@ -149,6 +165,24 @@ async function sendTelevisionTarget(tabId, target) {
     return { status: "ready" };
   } catch {
     await badge(tabId, "!", "tipCheckGuide");
+    return { status: "offline" };
+  }
+}
+
+// 标记弹窗关闭时停止电视引导：POST null 会清掉目标和标记。
+async function clearTelevisionTarget(tabId) {
+  const { activeMapTab } = await chrome.storage.session.get("activeMapTab");
+  if (activeMapTab !== tabId) return { status: "inactive" };
+  try {
+    const response = await fetch(tvGuide + "/target", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "null",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) throw new Error("TV guide");
+    return { status: "ready" };
+  } catch {
     return { status: "offline" };
   }
 }
