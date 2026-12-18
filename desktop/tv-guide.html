@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">Leonida Link 电视引导</title>
+<style>
+:root {
+  color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; color: #fbeefa; background: #12091f;
+  --night: #12091f; --line: #3e2557; --muted: #c9b4d6;
+  --pink: #ff3d8b; --orange: #ff8a3d; --gold: #ffd166; --teal: #3ee8d8;
+  --sunset: linear-gradient(100deg, var(--pink), var(--orange) 55%, var(--gold));
+  --display: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Impact, system-ui, sans-serif;
+}
+body {
+  margin: 0; min-height: 100vh;
+  background:
+    radial-gradient(120% 50% at 50% -10%, rgba(255, 61, 139, .32), transparent 60%),
+    linear-gradient(180deg, #2a0f3d 0%, var(--night) 40%);
+  background-attachment: fixed;
+}
+main { max-width: 620px; margin: 0 auto; padding: calc(7vh + 24px) 24px 96px; }
+h1, h2 { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .02em; }
+h1 {
+  font-size: clamp(30px, 6vw, 46px); line-height: 1.05; margin: 0 0 12px;
+  background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 16px rgba(255, 61, 139, .45));
+}
+main > p { color: var(--muted); }
+section {
+  position: relative; overflow: hidden; margin-top: 20px; border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+  background: linear-gradient(160deg, rgba(48, 20, 70, .9), rgba(29, 16, 48, .92)); box-shadow: 0 14px 40px rgba(6, 0, 14, .45);
+}
+section::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--sunset); }
+form, label { display: grid; gap: 10px; }
+input, button { font: inherit; padding: 8px 12px; border-radius: 8px; }
+input { border: 1px solid var(--line); background: var(--night); color: inherit; }
+button {
+  border: 0; background: var(--sunset); color: #1a0716; cursor: pointer; font-weight: 750;
+  text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 5px 16px rgba(255, 61, 139, .3);
+}
+button:hover { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+#stop, #reset { background: transparent; color: inherit; border: 1px solid var(--line); box-shadow: none; }
+#status { font-weight: 700; color: var(--teal); }
+#error, #settings-error { color: var(--pink); }
+h2 { margin: 0 0 4px; font-size: 1.35em; color: var(--gold); }
+.row { display: grid; grid-template-columns: 9em 1fr 5.5em auto auto auto; gap: 8px; align-items: center; margin: 6px 0; }
+.row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--gold); }
+.row button { padding: 2px 10px; background: transparent; color: inherit; border: 1px solid var(--line); box-shadow: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.row .default { opacity: .75; }
+.row .default:disabled { opacity: .25; cursor: default; }
+.row input[type=range] { padding: 0; width: 100%; accent-color: var(--pink); }
+select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--night); color: inherit; }
+#dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border: 1px solid rgba(255, 61, 139, .5); border-radius: 999px; background: rgba(29, 16, 48, .92); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 20px rgba(255, 61, 139, .25); }
+#dock label { display: flex; align-items: center; gap: 10px; }
+.note { color: var(--muted); font-size: .9em; margin: 4px 0 0; }
+.note b { color: var(--orange); }
+.note.help { margin: -2px 0 14px; font-size: .82em; opacity: .85; }
+</style>
+<script src="/tv-guide.js" defer></script>
+</head>
+<body>
+<main>
+  <h1 data-i18n="title">Leonida Link 电视引导</h1>
+  <p data-i18n="intro">在电脑上的 GTABase 地图里选一个地点，电视上就会提示你在游戏里往哪儿走。选地点有两种方法：在地图上按住 Shift 再点一下目标；或者把 GTABase 的位置分享链接粘贴到下面。</p>
+  <section>
+    <form id="target">
+      <label><span data-i18n="spotLabel">GTABase 位置分享链接</span>
+        <input id="spot" type="url" required placeholder="https://www.gtabase.com/gta-6/map/#spot=…">
+      </label>
+      <div><button data-i18n="send">发送到电视</button> <button id="stop" type="button" data-i18n="stop">停止引导</button> <button id="locate" type="button" data-i18n="locate">在 GTABase 上定位游戏内位置</button></div>
+    </form>
+    <p id="error" role="alert"></p>
+    <p><img id="pin-icon" alt="" hidden style="height:1.6em;vertical-align:middle;margin-right:8px"><span id="status" role="status" data-i18n="connecting">连接中…</span></p>
+    <p id="connection"></p>
+  </section>
+  <section>
+    <h2 data-i18n="overlayH">电视上的提示</h2>
+    <p class="note" data-i18n-html="overlayNote">调整电视画面上的目标图标和方向提示条。改动会马上出现在电视上，并自动保存。还没选目标时，点<b>预览</b>可以先看看效果。游戏停在地图界面时，电视上才会出现这些提示。</p>
+    <div id="settings"></div>
+    <div><button id="preview" type="button" data-i18n="preview">预览</button> <button id="reset" type="button" data-i18n="reset">全部恢复默认</button></div>
+    <p id="settings-error" role="alert"></p>
+  </section>
+  <section>
+    <h2 data-i18n="recH">地图识别</h2>
+    <p class="note" data-i18n="recNote1">程序会盯着电视画面，认出你正在看地图的哪一块，再算出目标在哪儿。一般保持默认就好；如果经常认不出来或者认错，再来调这里。</p>
+    <div id="recognition"></div>
+  </section>
+</main>
+<div id="dock" role="toolbar">
+  <label><span data-i18n="language">语言 / Language</span>
+    <select id="lang"><option value="zh">中文</option><option value="en">English</option></select>
+  </label>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark; color: #fbeefa; background: #12091f; font: 14px/1.45 system-ui, sans-serif;
+  --line: #3e2557; --pink: #ff3d8b; --orange: #ff8a3d; --gold: #ffd166; --teal: #3ee8d8;
+  --sunset: linear-gradient(100deg, var(--pink), var(--orange) 55%, var(--gold));
+}
+body { width: 332px; margin: 0; background: radial-gradient(120% 70% at 50% -20%, rgba(255, 61, 139, .35), transparent 65%), linear-gradient(180deg, #2a0f3d, #12091f 55%); }
+body::before { content: ""; display: block; height: 3px; background: var(--sunset); }
+main { padding: 16px 16px 64px; }
+h1 {
+  margin: 0 0 12px; font: italic 800 24px/1.05 "Avenir Next Condensed", "Arial Narrow", Impact, system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: .02em;
+  background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+dl { margin: 0; border-top: 1px solid var(--line); }
+dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+dd { margin: 0; color: #c9b4d6; text-align: right; }
+dd::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; vertical-align: 1px; }
+dd[data-state="online"] { color: var(--teal); }
+dd[data-state="waiting"] { color: var(--gold); }
+dd[data-state="offline"] { color: #ff6b8b; }
+p { margin: 12px 0 0; color: #e2d2ea; }
+#locate {
+  display: block; width: 100%; margin-top: 14px; padding: 8px 12px; border: 0; border-radius: 8px; cursor: pointer;
+  font: inherit; font-weight: 750; color: #1a0716; background: var(--sunset); box-shadow: 0 6px 20px rgba(255, 61, 139, .35);
+}
+#locate:hover { filter: brightness(1.08); }
+#locate:disabled { opacity: .6; cursor: default; }
+#locate:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+footer { display: flex; gap: 20px; margin-top: 14px; }
+a { color: var(--orange); font-weight: 600; text-underline-offset: 3px; }
+a:hover { color: var(--gold); }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+#dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 8px 16px; border-top: 1px solid var(--line); background: rgba(18, 9, 31, .94); backdrop-filter: blur(8px); }
+#dock label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+select { font: inherit; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: #12091f; color: inherit; }

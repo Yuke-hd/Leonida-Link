@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Leonida Link"
+  },
+  "extDescription": {
+    "message": "用手机拍下游戏地图，就能在 GTABase 地图上找到同一个地点；在 GTABase 上选好目的地，电视会提示你往哪儿走。"
+  },
+  "actionTitle": {
+    "message": "Leonida Link · 连接状态"
+  },
+  "locateCommand": {
+    "message": "在 GTABase 上定位游戏内位置"
+  }
+}

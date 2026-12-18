@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonida Link Overlay</title>
+<script>
+  // Follow the TV's language: Chinese for zh*, English otherwise.
+  (function () {
+    var zh = /^zh/i.test(navigator.language || "");
+    document.documentElement.lang = zh ? "zh-Hans" : "en";
+    document.title = zh ? "Leonida Link 叠层" : "Leonida Link Overlay";
+  })();
+</script>
+<link rel="stylesheet" href="overlay.css">
+<script src="overlay.js" defer></script>
+</head>
+<body>
+  <div id="hint" role="status" hidden><img id="pin-icon" alt="" hidden><span id="arrow"></span><span id="message"></span></div>
+  <div id="marker" hidden><span></span><img id="marker-icon" alt="" hidden></div>
+</body>
+</html>

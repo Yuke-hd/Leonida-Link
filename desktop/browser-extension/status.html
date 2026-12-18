@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title">Leonida Link</title>
+  <link rel="stylesheet" href="status.css">
+  <script src="i18n.js" defer></script>
+  <script src="status.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1 data-i18n="status">连接状态</h1>
+    <dl>
+      <div><dt data-i18n="mapTab">GTABase 地图页</dt><dd id="map">检查中</dd></div>
+      <div><dt data-i18n="receiver">iPhone 连接</dt><dd id="receiver">检查中</dd></div>
+      <div><dt data-i18n="guide">电视引导</dt><dd id="guide">检查中</dd></div>
+      <div><dt data-i18n="capture">电视画面</dt><dd id="capture">检查中</dd></div>
+      <div><dt data-i18n="overlay">电视上的提示</dt><dd id="overlay">检查中</dd></div>
+    </dl>
+    <p id="guidance" hidden></p>
+    <button id="locate" type="button" data-i18n="locate">在 GTABase 上定位游戏内位置</button>
+    <p id="locate-result" role="status" hidden></p>
+    <footer>
+      <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" data-i18n="phoneLink">iPhone 配对页 ↗</a>
+      <a href="http://127.0.0.1:8766/" target="_blank" rel="noopener" data-i18n="tvLink">电视引导设置 ↗</a>
+    </footer>
+  </main>
+  <div id="dock">
+    <label><span data-i18n="language">语言 / Language</span>
+      <select id="lang"><option value="zh">中文</option><option value="en">English</option></select>
+    </label>
+  </div>
+</body>
+</html>

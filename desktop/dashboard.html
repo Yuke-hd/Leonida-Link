@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonida Link</title>
+<style>
+:root {
+  color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; color: #fbeefa; background: #12091f;
+  --night: #12091f; --card: #1d1030; --line: #3e2557; --muted: #c9b4d6;
+  --pink: #ff3d8b; --orange: #ff8a3d; --gold: #ffd166; --teal: #3ee8d8;
+  --sunset: linear-gradient(100deg, var(--pink), var(--orange) 55%, var(--gold));
+  --display: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Impact, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255, 61, 139, .34), transparent 60%),
+    radial-gradient(70% 40% at 85% 0%, rgba(255, 138, 61, .22), transparent 70%),
+    linear-gradient(180deg, #2a0f3d 0%, var(--night) 42%);
+  background-attachment: fixed;
+}
+body::after {
+  content: ""; position: fixed; inset: auto 0 0 0; height: 4px; background: var(--sunset); pointer-events: none;
+}
+main { max-width: 1100px; margin: 0 auto; padding: clamp(22px, 6vw, 74px); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 38px; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; }
+h1 {
+  font-size: clamp(30px, 6vw, 56px); letter-spacing: .01em; line-height: 1;
+  background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 61, 139, .45));
+}
+h2 { font-size: 24px; letter-spacing: .02em; color: var(--gold); }
+p { color: var(--muted); margin: 8px 0 20px; }
+#connection {
+  color: var(--teal); white-space: nowrap; font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  padding: 5px 12px; border: 1px solid rgba(62, 232, 216, .45); border-radius: 999px; background: rgba(62, 232, 216, .08);
+}
+.grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: 20px; }
+section {
+  position: relative; min-width: 0; padding: clamp(18px, 3vw, 29px); overflow: hidden;
+  background: linear-gradient(160deg, rgba(48, 20, 70, .9), rgba(29, 16, 48, .92));
+  border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 48px rgba(6, 0, 14, .5);
+}
+section::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--sunset); }
+#qr { display: block; width: 180px; aspect-ratio: 1; border-radius: 12px; margin: 0 0 18px; background: white; box-shadow: 0 0 0 4px var(--pink), 0 0 28px rgba(255, 61, 139, .5); }
+.copy-row { display: flex; gap: 8px; }
+input, button, a { font: inherit; border-radius: 9px; padding: 8px 12px; }
+input { min-width: 0; width: 100%; color: inherit; background: var(--night); border: 1px solid var(--line); }
+button, a {
+  border: 0; background: var(--sunset); color: #1a0716; font-weight: 750; cursor: pointer;
+  text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 6px 20px rgba(255, 61, 139, .35);
+}
+button:hover, a:hover { filter: brightness(1.08); }
+a { display: inline-block; text-decoration: none; }
+button { white-space: nowrap; flex: none; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+figure { margin: 18px 0; position: relative; width: fit-content; max-width: 100%; }
+figure img { display: block; max-width: 100%; max-height: 65vh; border-radius: 10px; border: 1px solid var(--line); }
+#cursor {
+  position: absolute; width: 19px; height: 19px; border: 2px solid var(--pink); border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--night), 0 0 12px var(--pink); transform: translate(-50%, -50%);
+}
+#delivery { font-size: 14px; margin-bottom: 0; }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Leonida Link</h1>
+    <span id="connection" role="status">连接中…</span>
+  </header>
+  <div class="grid">
+    <section aria-labelledby="pairing">
+      <h2 id="pairing">连接 iPhone</h2>
+      <p>让电脑和 iPhone 连上同一个 Wi-Fi。在 App 里扫描配对码。</p>
+      <img id="qr" alt="iPhone 配对二维码" width="180" height="180">
+      <div class="copy-row">
+        <input id="pair" aria-label="配对地址" readonly>
+        <button id="copy" type="button">复制</button>
+      </div>
+    </section>
+    <section aria-labelledby="result">
+      <h2 id="result" aria-live="polite">等待地图照片</h2>
+      <p id="detail">在 iPhone 上拍摄 2D 地图，并点一下游戏光标中心。</p>
+      <figure id="preview" hidden>
+        <img id="photo" alt="接收到的游戏地图照片">
+        <span id="cursor" aria-hidden="true"></span>
+      </figure>
+      <a id="map-link" target="_blank" rel="noopener noreferrer" hidden>在 GTABase 打开位置 ↗</a>
+      <p id="delivery"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

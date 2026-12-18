@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Leonida Link"
+  },
+  "extDescription": {
+    "message": "Snap the game map with your phone to find the spot on GTABase, or pick a spot on GTABase and your TV shows which way to go."
+  },
+  "actionTitle": {
+    "message": "Leonida Link · Connection status"
+  },
+  "locateCommand": {
+    "message": "Show my in-game spot on GTABase"
+  }
+}

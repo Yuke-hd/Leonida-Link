@@ -1,0 +1,15 @@
+{
+  "id": "io.github.yuke-hd.leonidalink",
+  "version": "0.2.0",
+  "vendor": "Leonida Link",
+  "type": "web",
+  "main": "index.html",
+  "title": "Leonida Link Overlay",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "defaultWindowType": "overlay",
+  "requiredACG": [],
+  "transparent": true
+}

@@ -1,0 +1,11 @@
+.DS_Store
+.venv/
+.map-cache/
+__pycache__/
+*.py[cod]
+DerivedData/
+xcuserdata/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+dist/

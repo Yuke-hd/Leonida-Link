@@ -1,0 +1,3 @@
+-r requirements.txt
+aiowebostv>=0.4.2,<0.5
+flatbuffers>=24,<27

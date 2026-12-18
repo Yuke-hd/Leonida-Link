@@ -1,0 +1,26 @@
+name: MapSync
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  MapSync:
+    type: application
+    platform: iOS
+    sources: [MapSync]
+    info:
+      path: MapSync/Info.plist
+      properties:
+        CFBundleDisplayName: Leonida Link
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        NSCameraUsageDescription: 拍摄 GTA VI 游戏地图或扫描电脑配对码。
+        NSLocalNetworkUsageDescription: 将游戏地图照片发送到同一网络中的电脑。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.gtamapsync.ios
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "4"
