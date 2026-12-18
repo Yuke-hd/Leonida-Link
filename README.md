@@ -21,6 +21,12 @@ reference index built from the in-game map tiles published by
 > GTABase. Map tiles are pulled from the gtadb.org Git repository on first use and
 > cached locally.
 
+## Preview
+
+[![Leonida Link preview video](https://img.youtube.com/vi/t-OP3DloJZQ/hqdefault.jpg)](https://youtube.com/shorts/t-OP3DloJZQ)
+
+Click the thumbnail to watch the video on YouTube.
+
 ## Features
 
 - **TV guide** (`desktop/tv_guide.py`): receives the HDMI picture of an LG webOS

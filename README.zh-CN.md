@@ -12,6 +12,12 @@ Leonida Link 把 LG webOS 电视上显示的 **GTA VI** 游戏内 2D 地图，�
 
 > 本项目为非官方的粉丝作品，与 Rockstar Games、Take-Two 及 GTABase 均无关联。地图瓦片在首次使用时从 gtadb.org 的 Git 仓库拉取并缓存在本地。
 
+## 预览
+
+[![Leonida Link 预览视频](https://img.youtube.com/vi/t-OP3DloJZQ/hqdefault.jpg)](https://youtube.com/shorts/t-OP3DloJZQ)
+
+点击缩略图即可在 YouTube 观看视频。
+
 ## 功能
 
 - **电视引导**（`desktop/tv_guide.py`）：通过 [PicCap](https://github.com/TBSniller/piccap) 接收 LG webOS 电视的 HDMI 画面，识别 2D 地图界面，定位地图光标并引导你前往目标。
