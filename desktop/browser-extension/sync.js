@@ -37,4 +37,11 @@ if (!globalThis.gtaTelevisionTargetRelay) {
       // The document or extension may have reloaded.
     }
   });
+  document.addEventListener("gta-tv-clear", async () => {
+    try {
+      await chrome.runtime.sendMessage({ type: "televisionClear" });
+    } catch {
+      // The document or extension may have reloaded.
+    }
+  });
 }
