@@ -87,9 +87,12 @@ the TV guide on your computer. Install it before anything else:
 
 1. Open `chrome://extensions` (or `edge://extensions`) and turn on
    **Developer mode**.
-2. Click **Load unpacked** and select `desktop/browser-extension`. Allow
-   access to `127.0.0.1` and `www.gtabase.com` when Chrome asks.
-3. Open the [GTABase map](https://www.gtabase.com/gta-6/map/) and click the
+2. Download `leonida-link-extension-vX.Y.Z.zip` from
+   [Releases](https://github.com/Yuke-hd/Leonida-Link/releases) and unzip it
+   (or use `desktop/browser-extension` from your clone).
+3. Click **Load unpacked** and select the unzipped folder. Allow access to
+   `127.0.0.1` and `www.gtabase.com` when Chrome asks.
+4. Open the [GTABase map](https://www.gtabase.com/gta-6/map/) and click the
    extension icon to attach that tab (clicking the page's **📍 Locate** button
    attaches it too).
 
@@ -171,22 +174,30 @@ coastline surround the cursor.
 | 8767 | LAN address | overlay data (TV and local only) |
 | 19400 | LAN address | PicCap frames |
 
-## Releasing the TV app
+## Releasing
 
-Maintainers publish a new overlay version by bumping `version` in
-`desktop/webos-overlay/appinfo.json` and pushing a matching tag:
+The browser extension and the TV app share one version, `X.Y.Z` (numbers only:
+Chrome and webOS accept no suffix such as `-beta`). Bump the minor version
+(major after 1.0) when the local interface between the extension, the overlay
+and `tv_guide.py` changes incompatibly, and the patch version for fixes.
+
+To publish a release:
 
 ```bash
+python scripts/bump_version.py 0.2.0
+git commit -am "chore(release): v0.2.0"
 git tag v0.2.0
-git push origin v0.2.0
+git push origin main v0.2.0
 ```
 
-The [Release TV overlay](.github/workflows/release-overlay.yml) workflow
-packages the overlay with `ares-package`, attaches the `.ipk` to a GitHub
-Release and publishes the Homebrew Channel feed on GitHub Pages. In the
-repository settings, **Pages → Source** must be set to **GitHub Actions**.
+`bump_version.py` sets the version in `desktop/browser-extension/manifest.json`
+and `desktop/webos-overlay/appinfo.json`. The [Release](.github/workflows/release.yml)
+workflow then checks that both match the tag, attaches the overlay `.ipk` and
+the extension `.zip` to a GitHub Release, and publishes the Homebrew Channel
+feed on GitHub Pages. In the repository settings, **Pages → Source** must be set
+to **GitHub Actions**.
 
-To build locally instead, install the
+To build the overlay locally instead, install the
 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
 and run `python desktop/package_overlay.py`, which writes the package and feed
 to `dist/webos`.
@@ -203,7 +214,8 @@ desktop/
   package_overlay.py   packages the webOS overlay and Homebrew feed
   browser-extension/   Chrome / Edge extension
   webos-overlay/       webOS overlay app
-.github/workflows/     overlay release workflow
+.github/workflows/     release workflow
+scripts/               version bump script
 .map-cache/            downloaded tiles, indexes and local settings (not committed)
 ```
 

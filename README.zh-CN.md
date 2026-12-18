@@ -60,8 +60,9 @@ python desktop/matcher.py
 浏览器扩展负责把浏览器里的 GTABase 地图和电脑上的电视引导连起来，请最先安装：
 
 1. 打开 `chrome://extensions`（或 `edge://extensions`），开启**开发者模式**。
-2. 点击**加载已解压的扩展程序**，选择 `desktop/browser-extension`。Chrome 请求访问 `127.0.0.1` 和 `www.gtabase.com` 时请允许。
-3. 打开 [GTABase 地图](https://www.gtabase.com/gta-6/map/)，点击扩展图标，绑定这个标签页（点页面上的 **📍 定位** 按钮也会绑定）。
+2. 从 [Releases](https://github.com/Yuke-hd/Leonida-Link/releases) 下载 `leonida-link-extension-vX.Y.Z.zip` 并解压（也可以直接用克隆下来的 `desktop/browser-extension`）。
+3. 点击**加载已解压的扩展程序**，选择解压后的文件夹。Chrome 请求访问 `127.0.0.1` 和 `www.gtabase.com` 时请允许。
+4. 打开 [GTABase 地图](https://www.gtabase.com/gta-6/map/)，点击扩展图标，绑定这个标签页（点页面上的 **📍 定位** 按钮也会绑定）。
 
 同一时间只绑定一个地图页，绑定新页后旧页会自动解绑。已绑定的页刷新后仍保持绑定。
 
@@ -119,18 +120,22 @@ python desktop/matcher.py
 | 8767 | 局域网地址 | 叠层数据（仅电视和本机可访问） |
 | 19400 | 局域网地址 | PicCap 画面 |
 
-## 发布电视应用
+## 发布
 
-维护者发布新版叠层时，先修改 `desktop/webos-overlay/appinfo.json` 里的 `version`，再推送对应的标签：
+浏览器扩展和电视应用共用一个版本号，格式为 `X.Y.Z`（只能是数字，Chrome 和 webOS 都不接受 `-beta` 这类后缀）。扩展、叠层和 `tv_guide.py` 之间的本地接口出现不兼容的改动时升 minor（1.0 之后升 major），修复问题时升 patch。
+
+发布步骤：
 
 ```bash
+python scripts/bump_version.py 0.2.0
+git commit -am "chore(release): v0.2.0"
 git tag v0.2.0
-git push origin v0.2.0
+git push origin main v0.2.0
 ```
 
-[Release TV overlay](.github/workflows/release-overlay.yml) 工作流会用 `ares-package` 打包叠层，把 `.ipk` 上传到 GitHub Release，并在 GitHub Pages 上发布 Homebrew Channel 源。仓库设置里的 **Pages → Source** 需要设为 **GitHub Actions**。
+`bump_version.py` 会同时修改 `desktop/browser-extension/manifest.json` 和 `desktop/webos-overlay/appinfo.json` 里的版本号。之后 [Release](.github/workflows/release.yml) 工作流会检查两者都和标签一致，把叠层 `.ipk` 和扩展 `.zip` 上传到 GitHub Release，并在 GitHub Pages 上发布 Homebrew Channel 源。仓库设置里的 **Pages → Source** 需要设为 **GitHub Actions**。
 
-想在本地打包，请安装 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)，然后运行 `python desktop/package_overlay.py`，安装包和源文件会生成在 `dist/webos`。
+想在本地打包叠层，请安装 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)，然后运行 `python desktop/package_overlay.py`，安装包和源文件会生成在 `dist/webos`。
 
 ## 目录结构
 
@@ -144,7 +149,8 @@ desktop/
   package_overlay.py   打包 webOS 叠层和 Homebrew 仓库
   browser-extension/   Chrome / Edge 扩展
   webos-overlay/       webOS 叠层应用
-.github/workflows/     叠层发布工作流
+.github/workflows/     发布工作流
+scripts/               版本号脚本
 .map-cache/            下载的瓦片、索引和本地设置（不提交）
 ```
 

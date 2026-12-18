@@ -1,7 +1,8 @@
-# Push a tag such as v0.2.0 (it must match desktop/webos-overlay/appinfo.json) to build
-# the webOS overlay, attach the .ipk to a GitHub Release and publish the Homebrew
-# Channel feed (apps.json, manifest.json, icon.png) on GitHub Pages.
-name: Release TV overlay
+# Push a tag such as v0.2.0 to release every component at that shared version
+# (set it with scripts/bump_version.py first): the webOS overlay .ipk and the
+# browser extension .zip go to a GitHub Release, and the Homebrew Channel feed
+# (apps.json, manifest.json, icon.png) goes to GitHub Pages.
+name: Release
 
 on:
   push:
@@ -35,21 +36,21 @@ jobs:
           pip install "Pillow>=10,<13"
           npm install --global @webos-tools/cli
 
-      - name: Check the tag matches the app version
-        run: |
-          version=$(python -c 'import json; print(json.load(open("desktop/webos-overlay/appinfo.json"))["version"])')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match appinfo.json version $version"
-            exit 1
-          fi
+      - name: Check the tag matches every component version
+        run: python scripts/bump_version.py --check "$GITHUB_REF_NAME"
 
       - name: Package the overlay
         run: python desktop/package_overlay.py --output dist
 
+      - name: Package the browser extension
+        run: |
+          cd desktop/browser-extension
+          zip -r -X "$GITHUB_WORKSPACE/dist/leonida-link-extension-$GITHUB_REF_NAME.zip" . -x '.*' '*/.*'
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.ipk --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.ipk dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
 
       - name: Collect the Homebrew Channel feed
         run: |
