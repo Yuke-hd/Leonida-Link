@@ -70,28 +70,58 @@ python desktop/matcher.py
 
 更新扩展文件后，在 `chrome://extensions` 里点击扩展的重新加载按钮，再刷新 GTABase 页面。
 
-### 2. 在电视上安装叠层
+### 2. 设置电视
+
+#### 安装叠层应用
 
 电视引导通过 webOS 透明叠层应用，把目标和方向提示直接画在游戏画面上。叠层发布在 GitHub 上，只需安装一次：
 
-1. 在电视上打开 Homebrew Channel，进入**设置**。
-2. 添加仓库 `https://yuke-hd.github.io/Leonida-Link/apps.json`。
-3. 回到应用列表，安装 **Leonida Link**。以后的更新也会出现在这里。
+1. 在电视上打开 **Homebrew Channel**，选择右上角的齿轮图标进入 **Settings**。
+2. 在 **Repositories** 下选择 **Add repository**，输入 `https://yuke-hd.github.io/Leonida-Link/apps.json`。webosbrew 自带的默认仓库开或关都可以，Leonida Link 不依赖它们。
+3. 返回应用列表，就能看到 **Leonida Link**（`io.github.yuke-hd.leonidalink`），选中后选择 **Install**。以后的新版本也会出现在这里。
+
+<p>
+  <img src="docs/images/homebrew-settings.png" alt="添加了 Leonida Link 仓库的 Homebrew Channel 设置页" width="49%">
+  <img src="docs/images/homebrew-apps.png" alt="Homebrew Channel 应用列表中的 Leonida Link" width="49%">
+</p>
 
 也可以从 [Releases](https://github.com/Yuke-hd/Leonida-Link/releases) 下载 `.ipk`，用 `ares-install` 或 Homebrew Channel 安装。
 
 安装包里不含任何电脑地址：电视引导打开叠层时会把自己的地址传过去，叠层会记住它，之后在电视上手动打开也能用。
 
+#### 配置 PicCap
+
+PicCap 负责把电视画面发送到电脑。在电视上打开 **PicCap**，进入 **Settings** 标签页，按下表设置：
+
+| 设置项 | 值 |
+| --- | --- |
+| Local socket | 关闭 |
+| Address | 电脑的局域网 IPv4 地址（即 `tv_guide.py` 启动时打印的 *PicCap receive address*） |
+| Port | `19400` |
+| Hyperion priority | `150`（默认值） |
+| Resolution | 选 **Manual**，Width `640`，Height `360`（Leonida Link 开发和测试使用的分辨率） |
+| Maximal FPS | `5`（电视引导每秒最多识别几帧，设得更高只会增加负担） |
+| Video / Graphical capture backend | **Automatic detection** |
+| VSync | 开启 |
+| NV12 | 关闭 |
+| Autostart | 可选：开启后电视开机就自动开始采集 |
+
+<img src="docs/images/piccap-settings.png" alt="PicCap 服务设置" width="560">
+
+选择 **Save** 保存，然后到 **Service** 标签页选择 **Start**。电脑上的电视引导运行时，底部状态栏会显示 `Receiver: Connected`，服务状态显示 **Capturing**。
+
+<img src="docs/images/piccap-service.png" alt="PicCap 正在采集，接收端已连接" width="560">
+
 ### 3. 运行电视引导
 
-1. 在电视上启动 PicCap，把 Hyperion 输出地址设为电脑的 IPv4 地址、端口 `19400`。
+1. 确认电视上的 PicCap 正在采集（见第 2 节）。
 2. 启动电视引导：
 
    ```bash
    python desktop/tv_guide.py --tv <电视IP>
    ```
 
-   第一次连接时电视会请求授权，同意即可。客户端密钥保存在 `.map-cache/webos-tv-client.json`。
+   第一次运行时电视会请求授权，见下面的「与电视配对」。
 3. **GTABase → 游戏。** 在已绑定的 GTABase 地图上选择目标：按住 **Shift** 点击目标，或直接点击 GTABase 的地点图标。也可以把 GTABase 的位置分享链接粘贴到设置页面 `http://127.0.0.1:8766`，点击**发送到电视**。
 4. 在游戏里打开 2D 地图。地图界面出现时叠层会自动打开，一直提示光标该往哪儿移动，直到足够接近、可以设置导航点；离开地图几秒后叠层自动关闭。
 
@@ -107,6 +137,20 @@ python desktop/matcher.py
 | `--tv IP` | LG 电视的 IPv4 地址（必填） |
 | `--address IP` | 电脑接收 PicCap 画面的局域网 IPv4 地址（默认自动检测） |
 | `--capture-port N` | PicCap 接收端口（默认 `19400`） |
+
+#### 与电视配对
+
+电视引导通过电视的 webOS 控制接口打开和关闭叠层应用，需要先配对一次：
+
+1. 启动 `tv_guide.py`。30 秒内电视会弹出提示，询问是否允许连接，用遥控器选择同意。
+2. 终端会打印 `TV overlay connected`。电视的配对密钥（client key）保存在 `.map-cache/webos-tv-client.json`，之后运行会自动复用，不会再弹出提示。
+
+注意：
+
+- 密钥文件按电视 IP 地址分别保存，只有你的系统用户能读取（权限 `600`）。拿到它的程序都能控制你的电视，请不要分享；`.map-cache/` 已被 Git 排除。
+- 电视的 IP 地址变了，就需要重新配对。建议在路由器里给电视分配固定地址。
+- 拒绝授权或提示超时，电视引导会报错退出；重新启动并同意即可。
+- 想从头重新配对（比如电视恢复出厂设置后），删除 `.map-cache/webos-tv-client.json` 再启动电视引导。
 
 设置页面还可以调整叠层图标和提示条的位置与大小、界面语言、高速模式（更高的识别频率）以及识别灵敏度。设置保存在 `.map-cache/overlay-settings.json`。
 
@@ -151,6 +195,7 @@ desktop/
   webos-overlay/       webOS 叠层应用
 .github/workflows/     发布工作流
 scripts/               版本号脚本
+docs/images/           README 截图
 .map-cache/            下载的瓦片、索引和本地设置（不提交）
 ```
 

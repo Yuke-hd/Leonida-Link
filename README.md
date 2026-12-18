@@ -105,15 +105,27 @@ to the TV guide settings page.
 After updating the extension files, click the reload icon on the extension in
 `chrome://extensions`, then reload the GTABase tab.
 
-### 2. Install the overlay on the TV
+### 2. Set up the TV
+
+#### Install the overlay app
 
 The TV guide shows the target and direction hints through a transparent webOS
 overlay app drawn on top of the game picture. It is published on GitHub; install
 it once:
 
-1. Open Homebrew Channel on the TV and go to **Settings**.
-2. Add the repository `https://yuke-hd.github.io/Leonida-Link/apps.json`.
-3. Back in the app list, install **Leonida Link**. Updates appear there too.
+1. Open **Homebrew Channel** on the TV and select the gear icon in the top-right
+   corner to open **Settings**.
+2. Under **Repositories**, select **Add repository** and enter
+   `https://yuke-hd.github.io/Leonida-Link/apps.json`. The default webosbrew
+   repositories can stay on or off; Leonida Link does not need them.
+3. Go back to the app list. **Leonida Link** (`io.github.yuke-hd.leonidalink`)
+   now appears there: select it and choose **Install**. New versions show up in
+   the same place.
+
+<p>
+  <img src="docs/images/homebrew-settings.png" alt="Homebrew Channel settings with the Leonida Link repository added" width="49%">
+  <img src="docs/images/homebrew-apps.png" alt="Leonida Link in the Homebrew Channel app list" width="49%">
+</p>
 
 You can also download the `.ipk` from
 [Releases](https://github.com/Yuke-hd/Leonida-Link/releases) and install it
@@ -122,18 +134,42 @@ with `ares-install` or Homebrew Channel.
 The package contains no computer address. The TV guide passes its address
 when it opens the overlay, and the overlay remembers it for manual launches.
 
+#### Configure PicCap
+
+PicCap sends the TV picture to the computer. Open **PicCap** on the TV, go to
+the **Settings** tab and set:
+
+| Setting | Value |
+| --- | --- |
+| Local socket | off |
+| Address | the computer's LAN IPv4 address (the one `tv_guide.py` prints as *PicCap receive address*) |
+| Port | `19400` |
+| Hyperion priority | `150` (default) |
+| Resolution | **Manual**, width `640`, height `360` (the size Leonida Link is developed and tested with) |
+| Maximal FPS | `5` (the guide scans at most a few frames per second, so more only adds load) |
+| Video / Graphical capture backend | **Automatic detection** |
+| VSync | on |
+| NV12 | off |
+| Autostart | optional: on starts capturing when the TV boots |
+
+<img src="docs/images/piccap-settings.png" alt="PicCap service settings" width="560">
+
+Select **Save**, then go to the **Service** tab and select **Start**. With the
+TV guide running on the computer, the status bar at the bottom reads
+`Receiver: Connected` and the service shows **Capturing**.
+
+<img src="docs/images/piccap-service.png" alt="PicCap capturing with the receiver connected" width="560">
+
 ### 3. Run the TV guide
 
-1. On the TV, start PicCap and point its Hyperion output at the computer's
-   IPv4 address, port `19400`.
+1. On the TV, make sure PicCap is capturing (section 2).
 2. Start the guide:
 
    ```bash
    python desktop/tv_guide.py --tv <TV-IP>
    ```
 
-   On the first connection the TV asks you to allow the app. The client key is
-   saved to `.map-cache/webos-tv-client.json`.
+   The first time, the TV asks for permission; see *Pairing with the TV* below.
 3. **GTABase → game.** Choose a target on the attached GTABase map: hold **Shift** and click the
    target, or click a GTABase pin. You can also paste a GTABase location link
    into the settings page at `http://127.0.0.1:8766` and click **Send to TV**.
@@ -158,6 +194,29 @@ attached GTABase tab to the spot under the map cursor (or opens a new map tab):
 | `--tv IP` | the LG TV's IPv4 address (required) |
 | `--address IP` | the computer's LAN IPv4 address that receives PicCap frames (detected automatically) |
 | `--capture-port N` | PicCap receive port (default `19400`) |
+
+#### Pairing with the TV
+
+The TV guide opens and closes the overlay app through the TV's webOS control
+interface, which needs a one-time pairing:
+
+1. Start `tv_guide.py`. Within 30 seconds the TV shows a prompt asking whether
+   to allow the connection. Accept it with the remote.
+2. The terminal prints `TV overlay connected`. The TV's pairing key (client
+   key) is saved to `.map-cache/webos-tv-client.json` and reused on later runs,
+   so the prompt does not appear again.
+
+Notes:
+
+- The key file is stored per TV IP address and readable only by your user
+  (mode `600`). It lets any program control your TV, so do not share it;
+  `.map-cache/` is excluded from Git.
+- If the TV's IP address changes, the guide pairs again. Reserve a fixed
+  address for the TV in your router to avoid this.
+- If the prompt is declined or times out, the guide exits with an error;
+  start it again and accept the prompt.
+- To pair from scratch (for example after resetting the TV), delete
+  `.map-cache/webos-tv-client.json` and start the guide again.
 
 The settings page also adjusts the overlay icon and hint position and size,
 the language, a fast mode (higher scan rate) and the matching sensitivity.
@@ -216,6 +275,7 @@ desktop/
   webos-overlay/       webOS overlay app
 .github/workflows/     release workflow
 scripts/               version bump script
+docs/images/           README screenshots
 .map-cache/            downloaded tiles, indexes and local settings (not committed)
 ```
 
