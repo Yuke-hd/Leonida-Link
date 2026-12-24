@@ -1,12 +1,20 @@
-# Push a tag such as v0.2.0 to release every component at that shared version
-# (set it with scripts/bump_version.py first): the webOS overlay .ipk and the
-# browser extension .zip go to a GitHub Release, and the Homebrew Channel feed
-# (apps.json, manifest.json, icon.png) goes to GitHub Pages.
+# Bump both component versions and merge to main to publish automatically.
+# Existing tags can also be published/recovered from the Actions tab.
 name: Release
 
 on:
   push:
+    branches: [main]
+    paths:
+      - desktop/browser-extension/manifest.json
+      - desktop/webos-overlay/appinfo.json
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to recover (e.g. v0.1.2)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -20,51 +28,95 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.publish.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release source
+        id: source
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          # Keep the repaired publisher when recovering an older source tag.
+          cp scripts/publish_release.py "$RUNNER_TEMP/publish_release.py"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag="$REQUESTED_TAG"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            version=$(python -c 'import json; print(json.load(open("desktop/browser-extension/manifest.json"))["version"])')
+            previous=$(git show "$BEFORE:desktop/browser-extension/manifest.json" | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+            if [[ "$version" == "$previous" ]]; then
+              echo "Version unchanged; no release needed."
+              exit 0
+            fi
+            tag="v$version"
+          fi
+          [[ "$tag" =~ ^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git checkout --detach "refs/tags/$tag"
+          fi
+          python scripts/bump_version.py --check "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
+        if: steps.source.outputs.tag != ''
         with:
           python-version: "3.12"
 
       - uses: actions/setup-node@v4
+        if: steps.source.outputs.tag != ''
         with:
           node-version: "20"
 
       - name: Install tools
+        if: steps.source.outputs.tag != ''
         run: |
           pip install "Pillow>=10,<13"
           npm install --global @webos-tools/cli
 
-      - name: Check the tag matches every component version
-        run: python scripts/bump_version.py --check "$GITHUB_REF_NAME"
-
       - name: Package the overlay
+        if: steps.source.outputs.tag != ''
         run: python desktop/package_overlay.py --output dist
 
       - name: Package the browser extension
+        if: steps.source.outputs.tag != ''
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
         run: |
           cd desktop/browser-extension
-          zip -r -X "$GITHUB_WORKSPACE/dist/leonida-link-extension-$GITHUB_REF_NAME.zip" . -x '.*' '*/.*'
+          zip -r -X "$GITHUB_WORKSPACE/dist/leonida-link-extension-$TAG.zip" . -x '.*' '*/.*'
 
-      - name: Create the release
+      - name: Publish release and verify hosted packages
+        id: publish
+        if: steps.source.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.ipk dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+          TAG: ${{ steps.source.outputs.tag }}
+        run: python "$RUNNER_TEMP/publish_release.py" "$TAG" dist
 
       - name: Collect the Homebrew Channel feed
+        if: steps.publish.outputs.deploy == 'true'
         run: |
           mkdir site
           cp dist/apps.json dist/manifest.json dist/icon.png site/
 
       - uses: actions/configure-pages@v5
+        if: steps.publish.outputs.deploy == 'true'
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.publish.outputs.deploy == 'true'
         with:
           path: site
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
