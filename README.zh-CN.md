@@ -179,11 +179,10 @@ PicCap 负责把电视画面发送到电脑。在电视上打开 **PicCap**，�
 ```bash
 python scripts/bump_version.py 0.2.0
 git commit -am "chore(release): v0.2.0"
-git tag v0.2.0
-git push origin main v0.2.0
+git push origin main
 ```
 
-`bump_version.py` 会同时修改 `desktop/browser-extension/manifest.json` 和 `desktop/webos-overlay/appinfo.json` 里的版本号。之后 [Release](.github/workflows/release.yml) 工作流会检查两者都和标签一致，把叠层 `.ipk` 和扩展 `.zip` 上传到 GitHub Release，并在 GitHub Pages 上发布 Homebrew Channel 源。仓库设置里的 **Pages → Source** 需要设为 **GitHub Actions**。
+`bump_version.py` 会同时修改 `desktop/browser-extension/manifest.json` 和 `desktop/webos-overlay/appinfo.json` 里的版本号。之后 [Release](.github/workflows/release.yml) 工作流会在 main 上的版本号变化时（包括合并 PR）自动创建或复用对应标签，检查两者都和标签一致，把叠层 `.ipk` 和扩展 `.zip` 上传到 GitHub Release，并在 GitHub Pages 上发布 Homebrew Channel 源。仓库设置里的 **Pages → Source** 需要设为 **GitHub Actions**。仍支持推送标签，无需手动创建 Release。若需恢复已有标签，请在 Actions 页面手动运行 Release 并输入标签；不会覆盖已有安装包，也不会让旧版本覆盖最新源。
 
 想在本地打包叠层，请安装 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)，然后运行 `python desktop/package_overlay.py`，安装包和源文件会生成在 `dist/webos`。
 

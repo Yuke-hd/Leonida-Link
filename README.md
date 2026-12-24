@@ -251,16 +251,15 @@ To publish a release:
 ```bash
 python scripts/bump_version.py 0.2.0
 git commit -am "chore(release): v0.2.0"
-git tag v0.2.0
-git push origin main v0.2.0
+git push origin main
 ```
 
 `bump_version.py` sets the version in `desktop/browser-extension/manifest.json`
 and `desktop/webos-overlay/appinfo.json`. The [Release](.github/workflows/release.yml)
-workflow then checks that both match the tag, attaches the overlay `.ipk` and
+workflow publishes when the shared version changes on main (including PR merges), creates or reuses the matching tag, checks that both versions match, attaches the overlay `.ipk` and
 the extension `.zip` to a GitHub Release, and publishes the Homebrew Channel
 feed on GitHub Pages. In the repository settings, **Pages → Source** must be set
-to **GitHub Actions**.
+to **GitHub Actions**. Tag pushes still work; do not manually create a Release. To recover an existing tag, run Release from the Actions tab and enter its tag. Existing assets are never overwritten, and older releases cannot replace the latest feed.
 
 To build the overlay locally instead, install the
 [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
